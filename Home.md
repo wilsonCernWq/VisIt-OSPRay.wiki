@@ -9,6 +9,6 @@
 This repository integrates OSPRay as the ray-casting volume rendering back-end into VisIt. It also uses PIDX as the data reader. The project is particularly sponsored by CCMSC & PSAAP II Project for visualizing their exscale simulation data. This is an on-going project, please email me for more details.
 
 ## Gallery
-[[[https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/magnetic-512-volume.png|alt="magnetic dataset"|height=471px|width=512px]]](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/magnetic-512-volume.png)
+[[[https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/assets/magnetic-512-volume.png|alt="magnetic dataset"|height=471px|width=512px]]](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/magnetic-512-volume.png)
 
-[[[https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/tacc-turbulence-256-volume.png|alt="turbulence dataset"|height=471px|width=512px]]](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/tacc-turbulence-256-volume.png)
+[[[https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/assets/tacc-turbulence-256-volume.png|alt="turbulence dataset"|height=471px|width=512px]]](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/tacc-turbulence-256-volume.png)
