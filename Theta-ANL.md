@@ -241,3 +241,161 @@ bash ./build_visit --no-visit \
 
 mv $(hostname).cmake theta.cmake
 ```
+## Compile OSPRay
+```bash
+
+#!/bin/bash
+
+module unload craype-haswell
+module load   craype-mic-knl 
+
+mkdir -p /home/qiwu/software/ospray/build/theta
+cd /home/qiwu/software/ospray/build/theta
+
+cmake \
+    -DCMAKE_CXX_COMPILER=CC \
+    -DCMAKE_C_COMPILER=cc \
+    -DMPI_CXX_COMPILER=CC \
+    -DMPI_C_COMPILER=cc \
+    -DOSPRAY_MODULE_MPI=ON \
+    -DOSPRAY_MODULE_VISIT=ON \
+    -Dembree_DIR=/home/qiwu/software/embree-2.15.0.x86_64.linux \
+    -DTBB_ROOT=/home/qiwu/software/tbb2017_20170412oss \
+    -DCMAKE_INSTALL_PREFIX=/home/qiwu/software/ospray/install/theta \
+    -DOSPRAY_ENABLE_APPS=OFF \
+    -DOSPRAY_MODULE_VISIT_APPS=OFF \
+    /home/qiwu/software/ospray/src
+
+make -j24 install
+
+module unload craype-mic-knl 
+module load   craype-haswell
+```
+
+## Compile VisIt
+If you are normally building VisIt, there are only two things you need to modify. First in the generated hist-config file, you need to add `VISIT_OPTION_DEFAULT(VISIT_USE_GLEW OFF TYPE BOOL)` to disable GLEW. Second you need to run CMake for VisIt with extra arguments
+```bash
+cmake \
+    -DCMAKE_BUILD_TYPE:STRING="Release" \
+    -DCMAKE_C_COMPILER=$(which cc) \
+    -DCMAKE_CXX_COMPILER=$(which CC) \
+    -DMPI_C_COMPILER=$(which cc) \
+    -DMPI_CXX_COMPILER=$(which CC) \
+    -DTEST_BIG_ENDIAN=0 \
+    -DVISIT_CXX_COMPILER:FILEPATH="CC" \
+    -DVISIT_CXX_FLAGS:STRING="" \
+    -DVISIT_C_COMPILER:FILEPATH="cc" \
+    -DVISIT_C_FLAGS:STRING="" \
+    -DVISIT_INSTALL_THIRD_PARTY:BOOL="ON" \
+    -DVISIT_PARALLEL:BOOL="ON" \
+    -DVISIT_SLIVR:BOOL="ON" \
+    -DVISIT_CONFIG_SITE=${ROOT}/thirdparty/theta.modified.cmake \
+    ${ROOT}/visit-trunk/src && make -j24
+```
+
+If you want to build VisIt with OSPRay, you can download this repository in for example `/home/qiwu/software/VisIt/changes` and run the following script
+
+```bash
+#!/bin/bash
+
+source $HOME/software/VisIt/theta/setenv.theta.sh
+
+ROOT=$(pwd)
+
+# --- Download visit source (to be done)
+# mkdir ${ROOT}/visit-trunk
+# cd ${ROOT}/visit-trunk
+# svn co http://visit.ilight.com/svn/visit/trunk/src/ src-theta
+# svn up -r31812
+
+# --- Patch config file
+cp ${ROOT}/thirdparty/theta.cmake \
+    ${ROOT}/thirdparty/theta.modified.cmake
+cat >> ${ROOT}/thirdparty/theta.modified.cmake << EOF
+##
+## Special
+##
+VISIT_OPTION_DEFAULT(VISIT_USE_GLEW              OFF TYPE BOOL)
+##
+## OSPRay
+## -- VTK 6.1.0 forces to use python 2.7.6, need to manually change it
+## -- recommend to remove tbb libraries inside embree and ospray binary folder
+##                                                                             
+SET(OSPRAY_USE_EXTERNAL_EMBREE ON)
+SET(ospray_DIR /home/qiwu/software/ospray/install/theta/lib64/cmake/ospray-1.4.1)
+SET(embree_DIR /home/qiwu/software/embree-2.15.0.x86_64.linux)
+VISIT_OPTION_DEFAULT(VISIT_OSPRAY ON TYPE BOOL)
+##
+## PIDX
+##
+SET(PIDX_DIR /home/qiwu/software/PIDX/install/theta)
+EOF
+
+# --- Download visit patch file
+# cd ${ROOT}
+# git clone https://bitbucket.org/WilsonOverCloud/visit-pascal-volumerendering.git changes 
+
+# --- Apply patch
+CHANGEDIR=/home/qiwu/software/VisIt/changes
+cd ${CHANGEDIR}
+git checkout trunk
+git pull origin trunk
+cd ${ROOT}
+bash ${CHANGEDIR}/deploy.sh ${ROOT}/visit-trunk/src "source"
+bash ${CHANGEDIR}/deploy.sh ${ROOT}/visit-trunk/src "cmake"
+# cp -v /home/qiwu/software/VisIt/changes/exclude/diff/theta/pidx_idx_io.cpp \
+#     ${ROOT}/visit-trunk/src/databases/IDX
+
+# --- Make visit
+mkdir -p ${ROOT}/visit-trunk/build
+cd ${ROOT}/visit-trunk/build
+rm -fr CMakeCache.txt CMakeFiles/
+cmake \
+    -DCMAKE_BUILD_TYPE:STRING="Release" \
+    -DCMAKE_C_COMPILER=$(which cc) \
+    -DCMAKE_CXX_COMPILER=$(which CC) \
+    -DMPI_C_COMPILER=$(which cc) \
+    -DMPI_CXX_COMPILER=$(which CC) \
+    -DTEST_BIG_ENDIAN=0 \
+    -DVISIT_CXX_COMPILER:FILEPATH="CC" \
+    -DVISIT_CXX_FLAGS:STRING="" \
+    -DVISIT_C_COMPILER:FILEPATH="cc" \
+    -DVISIT_C_FLAGS:STRING="" \
+    -DVISIT_INSTALL_THIRD_PARTY:BOOL="ON" \
+    -DVISIT_PARALLEL:BOOL="ON" \
+    -DVISIT_SLIVR:BOOL="ON" \
+    -DVISIT_CONFIG_SITE=${ROOT}/thirdparty/theta.modified.cmake \
+    ${ROOT}/visit-trunk/src && make -j24 -B || exit
+
+# add customer launcher
+cp -v /home/qiwu/software/VisIt/changes/exclude/diff/theta/customlauncher ${ROOT}/visit-trunk/build/bin
+```
+### Running VisIt
+
+Every time we run VisIt, we also need to setup some environmental variables
+
+If you are not using the OSPRay renderer, you can simply run the following commands
+```bash
+    # fix library pathes
+    export LIBRARY_PATH=${LIBRARY_PATH}:/home/qiwu/software/VisIt/theta/visit/vtk/6.1.0/linux-x86_64_cc/lib:/home/qiwu/software/PIDX/install/theta/lib
+    export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/home/qiwu/software/VisIt/theta/visit/vtk/6.1.0/linux-x86_64_cc/lib:/home/qiwu/software/PIDX/install/theta/lib
+    # setup environment for VisIt
+    module swap craype-mic-knl craype-haswell
+    module swap PrgEnv-intel PrgEnv-gnu
+    export CRAYPE_LINK_TYPE=dynamic
+    export MPICH_MAX_THREAD_SAFETY=multiple
+```
+
+If you are using OSPRay, you might need some extra commands
+```bash
+    module load ispc
+    source /home/qiwu/software/embree-2.15.0.x86_64.linux/embree-vars.sh 
+    export I_MPI_PIN_DOMAIN=omp
+    export KMP_AFFINITY=verbose,granularity=core,compact,1,0
+    export CRAY_OMP_CHECK_AFFINITY=TRUE
+    export OMP_NUM_THREADS=256
+    export OSPRAY_THREADS=64
+```
+
+### Custom-Launcher
+In order to run the client-server mode currently, we need to put a `customlauncher` file in the `bin` directory of VisIt. A modified [`customlauncher`](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/diff/theta/customlauncher) has already been provided.
