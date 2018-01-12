@@ -12,3 +12,5 @@ This repository integrates OSPRay as the ray-casting volume rendering back-end i
 [[[https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/assets/magnetic-512-volume.png|alt="magnetic dataset"|height=471px|width=512px]]](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/magnetic-512-volume.png)
 
 [[[https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/assets/tacc-turbulence-256-volume.png|alt="turbulence dataset"|height=471px|width=512px]]](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/tacc-turbulence-256-volume.png)
+
+[[[https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/assets/CTHead.png|alt="CTHead dataset"|height=471px|width=512px]]](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/trunk/exclude/assets/CTHead.png)
