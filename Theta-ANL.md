@@ -138,12 +138,19 @@ source $HOME/software/VisIt/theta/setenv.theta.sh
 export MESA_FILE=MesaLib-7.10.2.tar.gz
 export MESA_VERSION=7.10.2
 export MESA_BUILD_DIR=Mesa-7.10.2
-export ICET_EXTRA_ARGS=${ICET_EXTRA_ARGS}" -DBUILD_SHARD_LIBS=ON"
-export ICET_EXTRA_ARGS=${ICET_EXTRA_ARGS}" -DCMAKE_CXX_COMPILER=CC -DCMAKE_C_COMPILER=cc"
-export ICET_EXTRA_ARGS=${ICET_EXTRA_ARGS}" -DMPI_CXX_COMPILER=CC   -DMPI_C_COMPILER=cc "
-bash ./build_visit --no-visit --no-thirdparty --stdout         \
-    --makeflags -j24 --cc cc --cxx CC --fortran --cmake --icet \
-    --no-hostconf --thirdparty-path $VISIT_LOCAL_THIRDPARTY
+export ICET_EXTRA_ARGS=" "\
+" -DBUILD_SHARD_LIBS=ON "\
+" -DCMAKE_CXX_COMPILER=CC "\
+" -DCMAKE_C_COMPILER=cc "\
+" -DMPI_CXX_COMPILER=CC "\
+" -DMPI_C_COMPILER=cc "
+bash ./build_visit --stdout    \
+    --no-thirdparty --no-visit \
+    --makeflags -j24           \
+    --cc cc --cxx CC --fortran \
+    --cmake --icet             \
+    --no-hostconf              \
+    --thirdparty-path $VISIT_LOCAL_THIRDPARTY
 ```
 
 ### VTK ###
@@ -234,8 +241,9 @@ cd ${BUILDDIR}
 
 # setup environment
 source ${ROOT}/setenv.theta.sh
-bash ./build_visit --no-visit \
-    --makeflags -j24 --cc ${CC} --cxx ${CXX} --fc ${FC} \
+bash ./build_visit --no-visit           \
+    --makeflags -j24                    \
+    --cc ${CC} --cxx ${CXX} --fc ${FC}  \
     --slivr --parallel --fortran --mesa \
     --thirdparty-path ${INSTALLDIR};
 
@@ -332,8 +340,8 @@ SET(PIDX_DIR /home/qiwu/software/PIDX/install/theta)
 EOF
 
 # --- Download visit patch file
-# cd ${ROOT}
-# git clone https://bitbucket.org/WilsonOverCloud/visit-pascal-volumerendering.git changes 
+cd ${ROOT}
+git clone https://bitbucket.org/WilsonOverCloud/visit-pascal-volumerendering.git changes 
 
 # --- Apply patch
 CHANGEDIR=/home/qiwu/software/VisIt/changes
@@ -343,8 +351,6 @@ git pull origin trunk
 cd ${ROOT}
 bash ${CHANGEDIR}/deploy.sh ${ROOT}/visit-trunk/src "source"
 bash ${CHANGEDIR}/deploy.sh ${ROOT}/visit-trunk/src "cmake"
-# cp -v /home/qiwu/software/VisIt/changes/exclude/diff/theta/pidx_idx_io.cpp \
-#     ${ROOT}/visit-trunk/src/databases/IDX
 
 # --- Make visit
 mkdir -p ${ROOT}/visit-trunk/build
@@ -376,25 +382,25 @@ Every time we run VisIt, we also need to setup some environmental variables
 
 If you are not using the OSPRay renderer, you can simply run the following commands
 ```bash
-    # fix library pathes
-    export LIBRARY_PATH=${LIBRARY_PATH}:/home/qiwu/software/VisIt/theta/visit/vtk/6.1.0/linux-x86_64_cc/lib:/home/qiwu/software/PIDX/install/theta/lib
-    export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/home/qiwu/software/VisIt/theta/visit/vtk/6.1.0/linux-x86_64_cc/lib:/home/qiwu/software/PIDX/install/theta/lib
-    # setup environment for VisIt
-    module swap craype-mic-knl craype-haswell
-    module swap PrgEnv-intel PrgEnv-gnu
-    export CRAYPE_LINK_TYPE=dynamic
-    export MPICH_MAX_THREAD_SAFETY=multiple
+# fix library pathes
+export LIBRARY_PATH=${LIBRARY_PATH}:/home/qiwu/software/VisIt/theta/visit/vtk/6.1.0/linux-x86_64_cc/lib:/home/qiwu/software/PIDX/install/theta/lib
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/home/qiwu/software/VisIt/theta/visit/vtk/6.1.0/linux-x86_64_cc/lib:/home/qiwu/software/PIDX/install/theta/lib
+# setup environment for VisIt
+module swap craype-mic-knl craype-haswell
+module swap PrgEnv-intel PrgEnv-gnu
+export CRAYPE_LINK_TYPE=dynamic
+export MPICH_MAX_THREAD_SAFETY=multiple
 ```
 
 If you are using OSPRay, you might need some extra commands
 ```bash
-    module load ispc
-    source /home/qiwu/software/embree-2.15.0.x86_64.linux/embree-vars.sh 
-    export I_MPI_PIN_DOMAIN=omp
-    export KMP_AFFINITY=verbose,granularity=core,compact,1,0
-    export CRAY_OMP_CHECK_AFFINITY=TRUE
-    export OMP_NUM_THREADS=256
-    export OSPRAY_THREADS=64
+module load ispc
+source /home/qiwu/software/embree-2.15.0.x86_64.linux/embree-vars.sh 
+export I_MPI_PIN_DOMAIN=omp
+export KMP_AFFINITY=verbose,granularity=core,compact,1,0
+export CRAY_OMP_CHECK_AFFINITY=TRUE
+export OMP_NUM_THREADS=256
+export OSPRAY_THREADS=64
 ```
 
 ### Custom-Launcher
