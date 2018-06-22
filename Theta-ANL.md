@@ -404,4 +404,4 @@ export OSPRAY_THREADS=64
 ```
 
 ### Custom-Launcher
-In order to run the client-server mode currently, we need to put a `customlauncher` file in the `bin` directory of VisIt. A modified [`customlauncher`](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/diff/theta/customlauncher) has already been provided.
+In order to run the client-server mode currently, we need to put a `customlauncher` file in the `bin` directory of VisIt. A modified [`customlauncher`](https://github.com/wilsonCernWq/VisIt-OSPRay/blob/master/exclude/host/theta/customlauncher) has already been provided.
